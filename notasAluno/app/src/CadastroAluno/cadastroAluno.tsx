@@ -4,7 +4,7 @@ import Button from "../../components/Button/button";
 import Input from "../../components/Input/input";
 import { useState } from "react";
 import { useRouter } from "expo-router";
-import { addDoc, collection } from "firebase/firestore";
+import { setDoc, addDoc, collection, doc, getDocs } from "firebase/firestore";
 import { firestore } from "@/services/firebase"; 
 
 export default function Home() {
@@ -25,13 +25,35 @@ export default function Home() {
     return true;
   }
 
+  async function gerarProximoId() {
+    const documento = await getDocs(collection(firestore, "alunos"));
+
+    if (documento.empty) {
+      return "0";
+    }
+
+    const id = documento.docs
+      .map((item) => Number(item.id))
+      .filter((id) => !isNaN(id));
+
+    if (id.length === 0) {
+      return "0";
+    }
+
+    const maiorId = Math.max(...id);
+    return String(maiorId + 1);
+  }
+
   async function cadastrar() {
     if (!validarCampos()) return;
 
+    const alunoId = await gerarProximoId();
+
+
     try {
-      await addDoc(collection(firestore, "alunos"), {
-        nome: nome,
-      });
+        await setDoc(doc(firestore, "alunos", alunoId), {
+    nome: nome.trim()
+  });
 
       route.push({
         pathname: "../src/ListaAluno/listaAluno",
