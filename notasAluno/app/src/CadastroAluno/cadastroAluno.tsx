@@ -1,17 +1,68 @@
-import { View, Text } from "react-native";
+import { View, Text, TextInput, Alert } from "react-native";
 import styles from "./style";
 import Button from "../../components/Button/button";
-import Input from "../../components/Input/input";
-import { useState } from "react";
+import {useEffect, useState } from "react";
 import { useRouter } from "expo-router";
 import { setDoc, addDoc, collection, doc, getDocs } from "firebase/firestore";
 import { firestore } from "@/services/firebase"; 
+import * as Notifications from 'expo-notifications';
+
+Notifications.setNotificationHandler({
+  handleNotification: async () => ({
+    shouldPlaySound: false,
+    shouldSetBadge: false,
+    shouldShowBanner: true,
+    shouldShowList: true,
+  }),
+});
+
 
 export default function Home() {
   const route = useRouter();
 
+    useEffect(() => {
+    permissaoNotificacao();
+  },[]);
+
+
+
+
+
   const [nome, setNome] = useState("");
   const [erroLocal, setErroLocal] = useState<string | null>(null);
+
+
+
+  async function permissaoNotificacao() {
+    const { status } = await Notifications.requestPermissionsAsync();
+    
+    let finalStatus = status;
+
+
+    if (status !== 'granted') {
+
+      const result = await Notifications.requestPermissionsAsync();
+      finalStatus = result.status;
+
+    }
+
+
+
+    if (finalStatus !== 'granted') {
+      Alert.alert('Permissão negada');
+
+    }
+  }
+
+    async function notificar() {
+    await Notifications.scheduleNotificationAsync({
+      content: {
+        title: "Aluno cadastrado com sucesso!",
+        body: "O aluno foi adicionado à lista.",
+      },
+      trigger: null,
+    });
+  }
 
   function validarCampos() {
     const n = nome.trim();
@@ -52,12 +103,11 @@ export default function Home() {
 
     try {
         await setDoc(doc(firestore, "alunos", alunoId), {
-    nome: nome.trim()
+        nome: nome.trim()
   });
 
-      route.push({
-        pathname: "../src/ListaAluno/listaAluno",
-      });
+      notificar();
+
     } catch (error) {
       console.log(error);
     }
@@ -65,7 +115,7 @@ export default function Home() {
 
   return (
     <View style={styles.container}>
-      <Input
+      <TextInput style={styles.input}
         placeholder="Digite o nome do aluno"
         value={nome}
         onChangeText={setNome}

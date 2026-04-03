@@ -1,48 +1,70 @@
-import Button from "@/app/components/Button/button";
-import { View, Text, FlatList } from "react-native";
+import { useEffect, useState } from "react";
+import { View, Text, FlatList, Pressable } from "react-native";
 import { useRouter } from "expo-router";
+import { collection, getDocs } from "firebase/firestore";
+import { firestore } from "@/services/firebase";
+import Button from "@/app/components/Button/button";
 
-const DATA = [
-  {
-    id: 'bd7acbea-c1b1-46c2-aed5-3ad53abb28ba',
-    title: 'First Item',
-  },
-  {
-    id: '3ac68afc-c605-48d3-a4f8-fbd91aa97f63',
-    title: 'Second Item',
-  },
-  {
-    id: '58694a0f-3da1-471f-bd96-145571e29d72',
-    title: 'Third Item',
-  },
-];  
+type Aluno = {
+  idAluno: string;
+  nome: string;
+};
 
-type ItemProps = {title: string};
 
-const Item = ({title}: ItemProps) => (
-  <View>
-    <Text>{title}</Text>
-  </View>
-);
 
 export default function ListaAluno() {
+  const router = useRouter();
+  const [alunos, setAlunos] = useState<Aluno[]>([]);
 
-    const route = useRouter();
+  async function buscarAlunos() {
+    try {
+      const documento = await getDocs(collection(firestore, "alunos"));
 
-    function adicionarAluno() {
-        route.push("../CadastroAluno/cadastroAluno");
+      const lista = documento.docs.map((doc) => ({
+        idAluno: doc.id,
+        nome: doc.data().nome,
+      }));
+
+      setAlunos(lista);
+    } catch (error) {
+      console.log("Erro ao buscar alunos:", error);
     }
+  }
 
+  useEffect(() => {
+    buscarAlunos();
+  }, []);
 
-    return(
-        <View>
-            <Button title="Adicionar Aluno" onPress={adicionarAluno} />
-            <FlatList
-                data={DATA}
-                renderItem={({item}) => <Item title={item.title} />}
-                keyExtractor={item => item.id}
-            />
-        </View>
-    );
+  return (
+    <View style={{ flex: 1 }}>
 
+      <Button title="Cadastrar" onPress={() => router.push("../CadastroAluno/cadastroAluno")} ></Button>
+
+      <FlatList
+        data={alunos}
+        keyExtractor={(item) => item.idAluno}
+
+        renderItem={({ item }) => ( 
+          <Pressable
+            onPress={() => router.push({
+                      pathname: "../DetalheAluno/detalheAluno",
+                      params: { idAluno: item.idAluno, nome: item.nome },
+                    })}
+            style={{
+              padding: 14,
+              borderBottomWidth: 1,
+            }}
+          >
+
+            <Text>{item.nome}</Text>
+          </Pressable>
+            
+        )}
+       
+      />
+
+      
+      
+    </View>
+  );
 }
