@@ -126,6 +126,7 @@ export default function Home() {
       )}
 
       <Button title="Cadastrar" onPress={cadastrar} />
+      <Button title="Voltar" onPress={() => route.back()} />
     </View>
   );
 }

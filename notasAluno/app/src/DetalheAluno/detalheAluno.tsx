@@ -1,15 +1,18 @@
-import { View, Text, TouchableOpacity } from "react-native";
+import { View, Text, TouchableOpacity, Button } from "react-native";
 import { useLocalSearchParams } from "expo-router";
 import Input from "@/app/components/Input/input";
 import { useEffect, useState } from "react";
 import { doc, getDoc, setDoc } from "@firebase/firestore";
 import { firestore } from "@/services/firebase";
+import {useRouter} from "expo-router";
 
 export default function DetalheAluno() {
   const [nota1, setNota1] = useState("");
   const [nota2, setNota2] = useState("");
   const [nota3, setNota3] = useState("");
   const [media, setMedia] = useState<number | null>(null);
+
+  const route = useRouter();
 
   const { idAluno, nome } = useLocalSearchParams<{
     idAluno: string;
@@ -135,6 +138,8 @@ export default function DetalheAluno() {
       <TouchableOpacity onPress={cadastrar} style={{ marginTop: 15 }}>
         <Text>Salvar Notas</Text>
       </TouchableOpacity>
+
+      <Button title="Voltar" onPress={() => route.back()} />
     </View>
   );
 }

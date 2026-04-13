@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
-import { View, Text, FlatList, Pressable } from "react-native";
+import { View, Text, FlatList, Pressable, TouchableOpacity, Alert } from "react-native";
 import { useRouter } from "expo-router";
-import { collection, getDocs } from "firebase/firestore";
+import { collection, deleteDoc, doc, getDocs } from "firebase/firestore";
 import { firestore } from "@/services/firebase";
 import Button from "@/app/components/Button/button";
 
@@ -28,6 +28,7 @@ export default function ListaAluno() {
       setAlunos(lista);
     } catch (error) {
       console.log("Erro ao buscar alunos:", error);
+      alert("Não foi possível carregar os alunos.");
     }
   }
 
@@ -35,8 +36,38 @@ export default function ListaAluno() {
     buscarAlunos();
   }, []);
 
+
+ function confirmarExclusao(aluno: Aluno) {
+  Alert.alert(
+    "Excluir aluno",
+    `Deseja realmente excluir o aluno ${aluno.nome}?`,
+    [
+      {
+        text: "Não",
+        style: "cancel",
+      },
+      {
+        text: "Sim",
+        style: "destructive",
+        onPress: () => excluirAluno(aluno),
+      },
+    ]
+  );
+}
+
+async function excluirAluno(aluno: Aluno) {
+  try {
+    await deleteDoc(doc(firestore, "alunos", aluno.idAluno));
+
+    Alert.alert("Sucesso", "Aluno excluído com sucesso.");
+    buscarAlunos();
+  } catch (error) {
+    Alert.alert("Erro", "Não foi possível excluir o aluno.");
+  }
+}
+
   return (
-    <View style={{ flex: 1 }}>
+    <View style={{ flex: 1, backgroundColor: "#fff", padding: 20 }}>
 
       <Button title="Cadastrar" onPress={() => router.push("../CadastroAluno/cadastroAluno")} ></Button>
 
@@ -45,19 +76,29 @@ export default function ListaAluno() {
         keyExtractor={(item) => item.idAluno}
 
         renderItem={({ item }) => ( 
-          <Pressable
+          <View style={{ flex: 1, flexDirection: "row", justifyContent: "space-around", alignItems: "center",borderBottomWidth: 1, }}>  
+          <TouchableOpacity
             onPress={() => router.push({
                       pathname: "../DetalheAluno/detalheAluno",
                       params: { idAluno: item.idAluno, nome: item.nome },
                     })}
             style={{
               padding: 14,
-              borderBottomWidth: 1,
+              
             }}
           >
 
             <Text>{item.nome}</Text>
-          </Pressable>
+          </TouchableOpacity>
+
+          <TouchableOpacity
+            style={{ backgroundColor: "blue", padding: 10, borderRadius: 5 }}
+            onPress={() => confirmarExclusao(item)}
+          >
+            <Text style={{ color: "white" }}>Excluir</Text>
+          </TouchableOpacity>
+
+            </View>
             
         )}
        

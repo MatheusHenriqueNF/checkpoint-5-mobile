@@ -64,9 +64,18 @@ export default function Home() {
       });
     } 
     
-    catch (error) {
-    
-      return
+    catch (error: any) {
+      if (error.code === "auth/invalid-credential") {
+        setErroLocal("E-mail ou senha inválidos.");
+      } 
+      
+      else if (error.code === "auth/invalid-email") {
+        setErroLocal("Formato de e-mail inválido.");
+      } 
+      
+      else {
+        setErroLocal("Não foi possível fazer login.");
+      }
     }
 
 

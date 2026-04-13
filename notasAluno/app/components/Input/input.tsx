@@ -16,7 +16,7 @@ export default function Input({
 }: InputProps) {
   return (
     <View>
-      <TextInput
+      <TextInput 
         placeholder={placeholder}
         value={value}
         onChangeText={onChangeText}
